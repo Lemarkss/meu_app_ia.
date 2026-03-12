@@ -1,0 +1,67 @@
+import streamlit as st
+import random
+
+# Configuração visual da página
+st.set_page_config(page_title="AI Authority Master", page_icon="🤖", layout="wide")
+
+# Estilos Customizados (Modo Escuro Sofisticado)
+st.markdown("""
+    <style>
+    .main { background-color: #0e1117; color: #ffffff; }
+    .stButton>button {
+        width: 100%;
+        border-radius: 10px;
+        height: 3em;
+        background: linear-gradient(45deg, #0077b5, #00a0dc);
+        color: white;
+        border: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .stButton>button:hover { transform: scale(1.02); box-shadow: 0 4px 15px rgba(0,119,181,0.4); }
+    .css-1d391kg { background-color: #161b22; }
+    </style>
+    """, unsafe_allow_html=True)
+
+# Sistema de Idioma
+if 'lang' not in st.session_state: st.session_state.lang = "PT"
+
+def swap_lang():
+    st.session_state.lang = "EN" if st.session_state.lang == "PT" else "PT"
+
+# Textos da Interface
+T = {
+    "PT": {"title": "Mestre de Autoridade em IA", "btn_gen": "Gerar Post de Hoje", "btn_lang": "Switch to English 🇺🇸", "desc": "Estratégia diária para LinkedIn", "copy": "Copiar Post", "theme": "Pilar do dia:"},
+    "EN": {"title": "AI Authority Master", "btn_gen": "Generate Today's Post", "btn_lang": "Mudar para Português 🇧🇷", "desc": "Daily LinkedIn Strategy", "copy": "Copy Post", "theme": "Today's Pillar:"}
+}
+txt = T[st.session_state.lang]
+
+# Estratégia de Conteúdo
+pilares = [
+    ("Trend Analysis", "Analysing a new AI tool or breaktrough and its impact."),
+    ("Efficiency", "A guide on how to automate 2 hours of work using LLMs."),
+    ("Opinion/Bold", "Why AI will not replace experts, but experts using AI will."),
+    ("Case Study", "A breakdown of a successful AI implementation in business.")
+]
+
+# Interface
+st.sidebar.button(txt["btn_lang"], on_click=swap_lang)
+st.title(f"🤖 {txt['title']}")
+st.write(f"_{txt['desc']}_")
+
+col1, col2 = st.columns([1, 1.5])
+
+with col1:
+    st.subheader("Config")
+    cargo = st.text_input("Seu Cargo / Nicho", "AI Specialist")
+    if st.button(txt["btn_gen"]):
+        pilar, prompt = random.choice(pilares)
+        st.session_state.current_pilar = pilar
+        # Post simulado (em inglês como solicitado)
+        st.session_state.post = f"🚀 **The Future of {cargo} is here.**\n\nMany professionals fear AI, but the real advantage lies in synergy. {prompt}\n\nKey takeaways:\n1️⃣ Efficiency over brute force.\n2️⃣ Strategic thinking is the new coding.\n3️⃣ Adaptation is survival.\n\nAre you ready for the next shift? 💡\n\n#AI #Innovation #LinkedInStrategy #{cargo.replace(' ', '')}"
+
+with col2:
+    if 'post' in st.session_state:
+        st.info(f"**{txt['theme']}** {st.session_state.current_pilar}")
+        st.text_area("LinkedIn Ready:", st.session_state.post, height=350)
+        st.success("✅ Post gerado em Inglês para máxima autoridade global!")
